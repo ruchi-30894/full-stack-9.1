@@ -1,0 +1,62 @@
+# ==========================
+# Dockerfile (Complete Code)
+# ==========================
+
+# ---------- Stage 1: Build React App ----------
+FROM node:18-alpine AS build
+
+# Set working directory
+WORKDIR /app
+
+# Copy package.json and package-lock.json
+COPY package*.json ./
+
+# Install dependencies
+RUN npm install
+
+# Copy all source files
+COPY . .
+
+# Build the React app for production
+RUN npm run build
+
+# ---------- Stage 2: Serve with Nginx ----------
+FROM nginx:alpine
+
+# Copy build output from the previous stage to Nginx directory
+COPY --from=build /app/build /usr/share/nginx/html
+
+# Expose port 80
+EXPOSE 80
+
+# Start Nginx server
+CMD ["nginx", "-g", "daemon off;"]
+
+# ---------- .dockerignore (add this in same folder) ----------
+# node_modules
+# build
+# .git
+# .gitignore
+# Dockerfile
+# README.md
+
+# ---------- Minimal React App Example ----------
+# You can use the following basic App.js for quick test:
+# (Place in src/App.js before building the image)
+#
+# import React from "react";
+# function App() {
+#   return (
+#     <div style={{ textAlign: "center", marginTop: "50px" }}>
+#       <h1>Hello Dockerized React!</h1>
+#       <p>This React app is running inside a Docker container using Nginx.</p>
+#     </div>
+#   );
+# }
+# export default App;
+
+# ---------- Commands to Build & Run ----------
+# docker build -t react-multistage-app .
+# docker run -d -p 80:80 react-multistage-app
+#
+# Open your browser at: http://localhost
